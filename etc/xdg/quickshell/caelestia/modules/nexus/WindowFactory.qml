@@ -11,8 +11,21 @@ import qs.modules.nexus
 Singleton {
     id: root
 
+    function activeScreen(): ShellScreen {
+        const monName = Hypr.focusedMonitor?.name;
+        if (monName) {
+            const match = Quickshell.screens.find(s => s.name === monName);
+            if (match)
+                return match;
+        }
+        return Quickshell.screens[0];
+    }
+
     function create(parent: Item, props: var): void {
-        nexusComp.createObject(parent ?? dummy, props);
+        const p = Object.assign({
+            targetScreen: activeScreen()
+        }, props ?? {});
+        nexusComp.createObject(parent ?? dummy, p);
     }
 
     QtObject {
@@ -25,6 +38,9 @@ Singleton {
         FloatingWindow {
             id: win
 
+            property ShellScreen targetScreen: root.activeScreen()
+
+            screen: targetScreen
             color: Colours.tPalette.m3surface
             surfaceFormat.opaque: false
 
@@ -36,11 +52,11 @@ Singleton {
             implicitWidth: nexus.implicitWidth
             implicitHeight: nexus.implicitHeight
 
-            minimumSize.width: contentItem.Tokens.sizes.nexus.minWidth
-            minimumSize.height: contentItem.Tokens.sizes.nexus.minHeight
+            minimumSize.width: Math.min(contentItem.Tokens.sizes.nexus.minWidth, Math.round(targetScreen.width * 0.65))
+            minimumSize.height: Math.min(contentItem.Tokens.sizes.nexus.minHeight, Math.round(targetScreen.height * 0.65))
 
-            contentItem.Config.screen: screen.name
-            contentItem.Tokens.screen: screen.name
+            contentItem.Config.screen: targetScreen.name
+            contentItem.Tokens.screen: targetScreen.name
 
             title: Tr.tr("HuuArch — %1").arg(PageRegistry.pages[nexus.nState.currentPageIdx].label)
 
@@ -48,7 +64,7 @@ Singleton {
                 id: nexus
 
                 anchors.fill: parent
-                nState.screen: win.screen
+                nState.screen: win.targetScreen
                 nState.isWindow: true
                 onClose: win.destroy()
             }
