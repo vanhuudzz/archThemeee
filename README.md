@@ -1,6 +1,12 @@
 # HuuArch — Arch Linux + Hyprland + Quickshell Dotfiles
 
-Personal Arch Linux desktop environment (**HuuArch**), built on Hyprland and customized Quickshell (forked from Caelestia).
+Personal Arch Linux desktop environment (**HuuArch**), built on Hyprland and customized Quickshell.
+
+## Repositories
+
+- **Dotfiles & Installer:** [vanhuudzz/archThemeee](https://github.com/vanhuudzz/archThemeee)
+- **HuuArch Shell (forked Quickshell + C++ plugins):** [vanhuudzz/huuarch-shell](https://github.com/vanhuudzz/huuarch-shell)
+- **HuuArch CLI (forked Python CLI):** [vanhuudzz/huuarch-cli](https://github.com/vanhuudzz/huuarch-cli)
 
 ## Highlights
 
@@ -26,12 +32,12 @@ Personal Arch Linux desktop environment (**HuuArch**), built on Hyprland and cus
 
 All packages below are audited directly from this Arch Linux machine (`pacman -Q`).
 
-| Module (`config/` & `etc/`) | Official Arch Repo (`pacman`) | AUR (`yay`) | Purpose |
+| Module (`config/` & `etc/`) | Official Arch Repo (`pacman`) | AUR (`yay`) / Fork | Purpose |
 |---|---|---|---|
 | **`hypr/`** | `hyprland`, `hypridle`, `hyprlock`, `hyprpaper`, `hyprpicker`, `xdg-desktop-portal-hyprland`, `xdg-desktop-portal-gtk`, `polkit-gnome`, `polkit-kde-agent`, `gnome-keyring`, `awww`, `grim`, `slurp`, `swappy`, `wl-clipboard`, `cliphist`, `wlr-randr`, `ydotool`, `libnotify`, `jq` | — | Wayland compositor, lock/idle/wallpaper, portals, screenshot, clipboard |
-| **`caelestia/`** & **`etc/xdg/quickshell/caelestia/`** | `python`, `brightnessctl`, `ddcutil`, `lm_sensors`, `networkmanager`, `bluez`, `bluez-utils`, `pipewire`, `pipewire-alsa`, `pipewire-audio`, `pipewire-jack`, `pipewire-pulse`, `wireplumber`, `alsa-utils`, `upower`, `power-profiles-daemon`, `playerctl`, `pavucontrol`, `ttf-material-symbols-variable`, `ttf-cascadia-code-nerd`, `ttf-jetbrains-mono-nerd`, `noto-fonts`, `noto-fonts-cjk`, `noto-fonts-emoji` | `caelestia-shell`, `caelestia-cli`, `quickshell-git`, `qt6-m3shapes-git`, `libcava`, `python-materialyoucolor`, `ttf-rubik-vf`, `pwvucontrol` | HuuArch desktop shell (Quickshell), audio/network/bluetooth/power services, fonts & icons *(AUR deps auto-pulled by `caelestia-shell` & `caelestia-cli`)* |
+| **`caelestia/`** & **`etc/xdg/quickshell/caelestia/`** | `python`, `brightnessctl`, `ddcutil`, `lm_sensors`, `networkmanager`, `bluez`, `bluez-utils`, `pipewire`, `pipewire-alsa`, `pipewire-audio`, `pipewire-jack`, `pipewire-pulse`, `wireplumber`, `alsa-utils`, `upower`, `power-profiles-daemon`, `playerctl`, `pavucontrol`, `ttf-material-symbols-variable`, `ttf-cascadia-code-nerd`, `ttf-jetbrains-mono-nerd`, `noto-fonts`, `noto-fonts-cjk`, `noto-fonts-emoji` | `vanhuudzz/huuarch-shell` (or `caelestia-shell`), `vanhuudzz/huuarch-cli` (or `caelestia-cli`), `quickshell-git`, `qt6-m3shapes-git`, `libcava`, `python-materialyoucolor`, `ttf-rubik-vf`, `pwvucontrol` | HuuArch desktop shell (Quickshell), audio/network/bluetooth/power services, fonts & icons |
 | **`fcitx5/`** | `fcitx5`, `fcitx5-bamboo`, `fcitx5-configtool`, `fcitx5-gtk`, `fcitx5-qt` | — | Vietnamese input method (Bamboo / Telex) + HuuArch IME popout |
-| **`fish/`** & **`starship.toml`** | `fish`, `starship`, `eza`, `zoxide`, `direnv`, `bat`, `ripgrep`, `lazygit`, `trash-cli`, `7zip`, `unzip` | — | Interactive Fish shell, Starship prompt, and CLI helpers referenced in `config.fish` |
+| **`fish/`** & **`starship.toml`** | `fish`, `starship`, `eza`, `zoxide`, `direnv`, `bat`, `ripgrep`, `lazygit`, `github-cli`, `trash-cli`, `7zip`, `unzip` | — | Interactive Fish shell, Starship prompt, and CLI helpers referenced in `config.fish` |
 | **`foot/`** & **`kitty/`** | `foot`, `kitty` | — | Wayland terminal emulators |
 | **`fuzzel/`** | `fuzzel` | — | Launcher / clipboard / emoji picker UI |
 | **`fastfetch/`** | `fastfetch` | — | Terminal system info display |
@@ -43,7 +49,7 @@ All packages below are audited directly from this Arch Linux machine (`pacman -Q
 | **Theme-only modules** (`cava/`, `nvtop/`, `spicetify/`, `zed/`, `BetterDiscord/`, `Vencord/`, `Equicord/`, `vesktop/`, `equibop/`, `legcord/`) | *(optional — not installed by default)* | *(optional)* | Pre-configured themes ready if you install `cava`, `nvtop`, `zed`, `spicetify-cli`, or Discord clients later |
 
 ### Excluded from `.config`
-For privacy and cleanliness, runtime/private directories are excluded from git: `mozilla/`, `antigravity/`, `pulse/`, `dconf/`, `fcitx/dbus/`, `ibus/bus/`, `fcitx5/conf/cached_layouts`, `hypr.bak/`, `systemd/`, and `yay/`.
+For privacy and cleanliness, runtime/private directories are excluded from git: `mozilla/`, `antigravity/`, `gh/`, `pulse/`, `dconf/`, `fcitx/dbus/`, `ibus/bus/`, `fcitx5/conf/cached_layouts`, `hypr.bak/`, `systemd/`, and `yay/`.
 
 ---
 
@@ -51,9 +57,14 @@ For privacy and cleanliness, runtime/private directories are excluded from git: 
 
 ### Full install on a fresh Arch Linux system (packages + configs + HuuArch overrides)
 ```bash
-git clone git@github.com:vanhuudzz/archThemeee.git ~/Projects/archThemeee
+git clone https://github.com/vanhuudzz/archThemeee.git ~/Projects/archThemeee
 cd ~/Projects/archThemeee
 ./install.sh
+```
+
+### Build & install Shell and CLI directly from your own forks (`huuarch-shell` & `huuarch-cli`)
+```bash
+./install.sh --from-fork
 ```
 
 ### Apply configs & QML overrides only (skip package installation)

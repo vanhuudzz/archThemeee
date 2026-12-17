@@ -4,13 +4,19 @@ set -euo pipefail
 REPO_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 SKIP_PACKAGES=false
+FROM_FORK=false
+
+HUUARCH_SHELL_REPO="https://github.com/vanhuudzz/huuarch-shell.git"
+HUUARCH_CLI_REPO="https://github.com/vanhuudzz/huuarch-cli.git"
 
 for arg in "$@"; do
     case "$arg" in
         --skip-packages) SKIP_PACKAGES=true ;;
+        --from-fork) FROM_FORK=true ;;
         -h|--help)
-            echo "Usage: ./install.sh [--skip-packages]"
-            echo "  --skip-packages  Skip pacman/yay package installation and only install configs & QML overrides"
+            echo "Usage: ./install.sh [--from-fork] [--skip-packages]"
+            echo "  --from-fork      Build & install shell/CLI from vanhuudzz/huuarch-shell and vanhuudzz/huuarch-cli"
+            echo "  --skip-packages  Skip package installation and only install configs & QML overrides"
             exit 0
             ;;
         *)
@@ -42,7 +48,7 @@ PACMAN_FCITX5=(
 )
 
 PACMAN_FISH_CLI=(
-    fish starship eza zoxide direnv bat ripgrep lazygit trash-cli 7zip unzip
+    fish starship eza zoxide direnv bat ripgrep lazygit github-cli trash-cli 7zip unzip
 )
 
 PACMAN_APPS_THEMING=(
@@ -55,14 +61,26 @@ PACMAN_INTEL_GPU=(
     mesa vulkan-intel intel-media-driver libva-intel-driver intel-ucode
 )
 
-AUR_PACKAGES=(
-    caelestia-shell
-    caelestia-cli
+AUR_COMMON=(
     caelestia-firefox-theme
     qtengine
     darkly-bin
     papirus-folders
     pwvucontrol
+)
+
+AUR_SHELL_DEPS=(
+    quickshell-git
+    qt6-m3shapes-git
+    libcava
+    python-materialyoucolor
+    ttf-rubik-vf
+)
+
+AUR_PACKAGES=(
+    caelestia-shell
+    caelestia-cli
+    "${AUR_COMMON[@]}"
 )
 
 ensure_yay() {
@@ -76,6 +94,62 @@ ensure_yay() {
     trap 'rm -rf "$tmpdir"' RETURN
     git clone https://aur.archlinux.org/yay-bin.git "$tmpdir/yay-bin"
     (cd "$tmpdir/yay-bin" && makepkg -si --noconfirm)
+}
+
+install_missing_aur() {
+    local pkgs=("$@")
+    local missing=()
+    for pkg in "${pkgs[@]}"; do
+        if ! pacman -Q "$pkg" >/dev/null 2>&1; then
+            missing+=("$pkg")
+        fi
+    done
+    if [[ "${#missing[@]}" -gt 0 ]]; then
+        ensure_yay
+        echo "==> Installing missing AUR packages via yay: ${missing[*]}"
+        yay -S --needed --noconfirm "${missing[@]}"
+    else
+        echo "==> All required AUR packages are already installed"
+    fi
+}
+
+build_from_forks() {
+    echo "==> Installing build dependencies for huuarch-shell and huuarch-cli"
+    sudo pacman -S --needed --noconfirm \
+        base-devel cmake ninja git aubio libqalculate dart-sass ffmpeg \
+        qt6-base qt6-declarative qt6-imageformats qt6-multimedia qt6-shadertools qt6-svg \
+        python-build python-installer python-hatch python-hatch-vcs python-pillow
+
+    install_missing_aur "${AUR_SHELL_DEPS[@]}" "${AUR_COMMON[@]}"
+
+    local workdir="$HOME/Projects"
+    mkdir -p "$workdir"
+
+    echo "==> Building & installing huuarch-cli from $HUUARCH_CLI_REPO"
+    if [[ ! -d "$workdir/huuarch-cli/.git" ]]; then
+        git clone "$HUUARCH_CLI_REPO" "$workdir/huuarch-cli"
+    fi
+    (
+        cd "$workdir/huuarch-cli"
+        rm -rf dist
+        python -m build --wheel --no-isolation
+        sudo python -m installer dist/*.whl
+    )
+
+    echo "==> Building & installing huuarch-shell from $HUUARCH_SHELL_REPO"
+    if [[ ! -d "$workdir/huuarch-shell/.git" ]]; then
+        git clone "$HUUARCH_SHELL_REPO" "$workdir/huuarch-shell"
+    fi
+    (
+        cd "$workdir/huuarch-shell"
+        cmake -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX=/usr \
+            -DCMAKE_INSTALL_SYSCONFDIR=/etc \
+            -DDISTRIBUTOR="HuuArch"
+        cmake --build build
+        sudo cmake --install build
+    )
 }
 
 if [[ "$SKIP_PACKAGES" == false ]]; then
@@ -93,20 +167,10 @@ if [[ "$SKIP_PACKAGES" == false ]]; then
     echo "==> Installing official Arch packages via pacman"
     sudo pacman -S --needed --noconfirm "${ALL_PACMAN[@]}"
 
-    # Only install AUR packages that are not already installed (avoids IgnorePkg prompts on re-runs)
-    MISSING_AUR=()
-    for pkg in "${AUR_PACKAGES[@]}"; do
-        if ! pacman -Q "$pkg" >/dev/null 2>&1; then
-            MISSING_AUR+=("$pkg")
-        fi
-    done
-
-    if [[ "${#MISSING_AUR[@]}" -gt 0 ]]; then
-        ensure_yay
-        echo "==> Installing missing AUR packages via yay: ${MISSING_AUR[*]}"
-        yay -S --needed --noconfirm "${MISSING_AUR[@]}"
+    if [[ "$FROM_FORK" == true ]]; then
+        build_from_forks
     else
-        echo "==> All AUR packages are already installed"
+        install_missing_aur "${AUR_PACKAGES[@]}"
     fi
 
     echo "==> Enabling core system services"
