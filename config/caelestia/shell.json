@@ -49,6 +49,9 @@
     "general": {
         "language": ""
     },
+    "osd": {
+        "showOnHover": false
+    },
     "services": {
         "weatherUnits": "Celsius"
     }

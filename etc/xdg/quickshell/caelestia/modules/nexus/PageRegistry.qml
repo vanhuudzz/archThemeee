@@ -42,14 +42,6 @@ QtObject {
             category: "connectivity"
         },
 
-        // System
-        {
-            label: Tr.tr("Plugins"),
-            icon: "extension",
-            description: Tr.tr("Manage plugins"),
-            category: "system"
-        },
-
         // Shell
         {
             label: Tr.tr("Panels"),
