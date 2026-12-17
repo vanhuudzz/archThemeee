@@ -1,0 +1,7 @@
+*.orig
+*.bak
+*.swp
+__pycache__/
+*.pyc
+.DS_Store
+config/fcitx5/conf/cached_layouts
